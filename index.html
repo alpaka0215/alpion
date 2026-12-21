@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alpion — 브라우저에서 바로 실행</title>
+<style>
+:root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e6e9ef; --dim:#8b93a3; --accent:#5b9dff; --ok:#3ecf8e; --bad:#ff6b6b; --code:#0b0d11; --warn:#3a3116; --warnfg:#f3d68a; }
+body.light { --bg:#f5f6f8; --panel:#ffffff; --line:#d9dde5; --fg:#1c2230; --dim:#667085; --accent:#2563eb; --ok:#0f9d63; --bad:#d92d20; --code:#f8f9fb; --warn:#fff6dc; --warnfg:#7a5b00; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; font-size: 16px; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+header h1 { font-size: 18px; margin: 0; }
+#badge { color: var(--dim); font-size: 13px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+header a { color: var(--accent); font-size: 14px; text-decoration: none; white-space: nowrap; }
+button { background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 13px; font-size: 15px; cursor: pointer; font-family: inherit; }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+#notice { background: var(--warn); color: var(--warnfg); padding: 9px 14px; font-size: 14px; line-height: 1.5; }
+#notice a { color: inherit; font-weight: 700; }
+main { flex: 1; display: grid; grid-template-columns: minmax(320px, 0.9fr) minmax(360px, 1.3fr); min-height: 0; }
+section { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+#left { overflow: auto; padding: 14px; gap: 12px; }
+textarea, input[type=number] { width: 100%; background: var(--code); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 15px; }
+#prompt { height: 120px; resize: vertical; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ex { font-size: 13px; padding: 6px 10px; border-radius: 99px; color: var(--dim); }
+label { font-size: 13px; color: var(--dim); display: block; margin: 8px 0 3px; }
+input[type=range] { width: 100%; }
+details { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--panel); }
+summary { cursor: pointer; font-size: 14px; color: var(--dim); }
+#status { font-size: 14px; color: var(--dim); line-height: 1.6; min-height: 44px; }
+#bar { height: 6px; background: var(--line); border-radius: 4px; overflow: hidden; }
+#bar div { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--panel); }
+.tabs button { border: none; border-radius: 0; background: none; flex: 1; padding: 11px 4px; color: var(--dim); border-bottom: 2px solid transparent; }
+.tabs button.on { color: var(--fg); border-bottom-color: var(--accent); }
+.toolbar { display: flex; gap: 6px; padding: 8px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+.pane { display: none; flex: 1; overflow: auto; min-height: 0; }
+.pane.on { display: block; }
+pre { margin: 0; padding: 12px; background: var(--code); font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 13px; line-height: 1.5; white-space: pre; min-height: 100%; tab-size: 2; }
+#preview { width: 100%; height: 100%; border: 0; background: #fff; }
+.k { color: #c792ea; } .s { color: #c3e88d; } .c { color: #6b7280; font-style: italic; } .n { color: #f78c6c; } .t { color: #82aaff; } .a { color: #ffcb6b; } .p { color: #89ddff; }
+body.light .k { color: #7c3aed; } body.light .s { color: #15803d; } body.light .n { color: #c2410c; } body.light .t { color: #1d4ed8; } body.light .a { color: #b45309; } body.light .p { color: #0e7490; }
+nav#mobile { display: none; }
+@media (max-width: 860px) {
+  main { grid-template-columns: 1fr; }
+  section { display: none; border-right: 0; }
+  section.show { display: flex; }
+  nav#mobile { display: flex; border-top: 1px solid var(--line); background: var(--panel); }
+  nav#mobile button { flex: 1; border: 0; border-radius: 0; padding: 13px 0; background: none; color: var(--dim); }
+  nav#mobile button.on { color: var(--accent); }
+  #badge { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Alpion</h1>
+  <div id="badge">모델을 불러오는 중…</div>
+  <a href="results/REPORT.html">측정 보고서</a>
+  <a href="https://github.com/alpaka0215/alpion">저장소</a>
+  <button id="themeBtn" title="밝게/어둡게">◐</button>
+</header>
+<div id="notice">직접 학습시킨 약 838만 파라미터 소형 모델이 <b>이 브라우저 안에서</b> 계산합니다(외부 AI·서버 없음). 함수 작성은 비교적 잘하지만, 페이지·게임은 요청과 다른 것이 나오는 경우가 많고 처음 보는 종류의 요청에는 무관한 코드를 냅니다. 실측 수준은 <a href="results/REPORT.html">측정 보고서</a>에 있습니다.</div>
+<main>
+  <section id="left" class="show" data-name="left">
+    <textarea id="prompt" placeholder="예) 숫자 배열을 받아 3의 배수만 골라 제곱의 합을 반환하는 함수 solve를 작성해줘."></textarea>
+    <div class="row">
+      <button class="primary" id="send" disabled>생성</button>
+      <button id="editBtn" title="오른쪽 코드에 대해 변경을 요청합니다">현재 코드 수정 요청</button>
+      <button id="stopBtn" disabled>중지</button>
+    </div>
+    <div id="bar"><div></div></div>
+    <div id="status">가중치 파일(약 17MB)을 내려받는 중입니다…</div>
+    <div>
+      <label>요청대로 나오는 것을 확인한 예시 (눌러서 입력)</label>
+      <div class="row" id="examples"></div>
+    </div>
+    <details>
+      <summary>생성 설정</summary>
+      <label>Temperature <b id="tempV"></b> (0이면 항상 같은 결과)</label><input id="temp" type="range" min="0" max="1.5" step="0.05" value="0">
+      <label>Top-P <b id="topV"></b></label><input id="topp" type="range" min="0.1" max="1" step="0.05" value="0.95">
+      <label>최대 생성 토큰</label><input id="maxTok" type="number" value="1700" min="50" max="4000">
+      <label>시드</label><input id="seed" type="number" value="0">
+    </details>
+    <details>
+      <summary>모델 정보</summary>
+      <div id="modelInfo" style="font-size:14px;line-height:1.7;color:var(--dim);margin-top:6px"></div>
+    </details>
+  </section>
+  <section id="right" data-name="right">
+    <div class="tabs"><button class="on" data-pane="codePane">코드</button><button data-pane="previewPane">미리보기</button></div>
+    <div class="toolbar"><button id="copyBtn">복사</button><button id="dlBtn">내려받기</button><button id="runBtn">미리보기 새로 실행</button></div>
+    <div class="pane on" id="codePane"><pre id="code"></pre></div>
+    <div class="pane" id="previewPane"><iframe id="preview" sandbox="allow-scripts"></iframe></div>
+  </section>
+</main>
+<nav id="mobile"><button data-sec="left" class="on">요청</button><button data-sec="right">코드·미리보기</button></nav>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+let currentCode = '', busy = false, ready = false, text = '', lastPaint = 0;
+
+// ---------- 구문 강조 (직접 구현)
+const KW = 'const|let|var|function|return|if|else|for|while|do|break|continue|class|new|this|extends|super|import|export|from|async|await|try|catch|finally|throw|typeof|instanceof|of|in|switch|case|default|true|false|null|undefined';
+function hlJS(src) {
+  const re = new RegExp('(\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/)|(`(?:\\\\[\\s\\S]|[^`\\\\])*`|\'(?:\\\\.|[^\'\\\\\\n])*\'|"(?:\\\\.|[^"\\\\\\n])*")|\\b(' + KW + ')\\b|\\b(\\d+(?:\\.\\d+)?)\\b', 'g');
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index)) + '<span class="' + (m[1] ? 'c' : m[2] ? 's' : m[3] ? 'k' : 'n') + '">' + esc(m[0]) + '</span>';
+    last = m.index + m[0].length;
+  }
+  return out + esc(src.slice(last));
+}
+function hlCSS(src) {
+  return esc(src).replace(/(\/\*[\s\S]*?\*\/)|([^{}\n;]+)(?=\s*\{)|([\w-]+)(\s*:\s*)([^;{}\n]+)/g, (all, c, sel, prop, colon, val) =>
+    c ? '<span class="c">' + c + '</span>' : sel ? '<span class="t">' + sel + '</span>' : '<span class="p">' + prop + '</span>' + colon + '<span class="s">' + val + '</span>');
+}
+function hlTag(tag) {
+  return esc(tag).replace(/^(&lt;\/?)([\w-]+)/, '$1<span class="t">$2</span>').replace(/([\w-]+)(=)("[^"]*"|'[^']*')/g, '<span class="a">$1</span>$2<span class="s">$3</span>');
+}
+function hlHTML(src) {
+  const re = /(<script[^>]*>)([\s\S]*?)(<\/script>|$)|(<style[^>]*>)([\s\S]*?)(<\/style>|$)|(<!--[\s\S]*?-->)|(<\/?[a-zA-Z!][^>]*>)/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    if (m[1]) out += hlTag(m[1]) + hlJS(m[2]) + hlTag(m[3]);
+    else if (m[4]) out += hlTag(m[4]) + hlCSS(m[5]) + hlTag(m[6]);
+    else if (m[7]) out += '<span class="c">' + esc(m[7]) + '</span>';
+    else out += hlTag(m[8]);
+    last = m.index + m[0].length;
+    if (m[0] === '') re.lastIndex++;
+  }
+  return out + esc(src.slice(last));
+}
+function kindOf(code) {
+  const s = code.trimStart().toLowerCase();
+  if (s.startsWith('<')) return 'html';
+  if (/^(@media|@keyframes|[.#]?[a-z][\w\-.#: >,]*\s*\{)/.test(s) && !/function|=>|const /.test(s)) return 'css';
+  return 'js';
+}
+function previewDoc(code) {
+  const k = kindOf(code);
+  if (k === 'html') return code;
+  if (k === 'css') return '<style>' + code + '</style><div class="box card btn container grid loader item">CSS 미리보기</div>';
+  return '<pre id="o" style="font:14px monospace;padding:12px"></pre><script>const o=document.getElementById("o");console.log=(...a)=>{o.textContent+=a.join(" ")+"\\n"};try{' +
+    code.replace(/<\/script>/g, '') + '\no.textContent+="(오류 없이 실행됨 — 함수 정의는 결과를 출력하지 않습니다)";}catch(e){o.textContent+=e}<\/script>';
+}
+function showCode(code, final) {
+  currentCode = code;
+  const k = kindOf(code);
+  $('code').innerHTML = k === 'html' ? hlHTML(code) : k === 'css' ? hlCSS(code) : hlJS(code);
+  if (final) $('preview').srcdoc = previewDoc(code);
+}
+
+// ---------- 화면 전환·테마·설정
+document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  document.querySelectorAll('#right .pane').forEach((p) => p.classList.toggle('on', p.id === b.dataset.pane));
+}));
+function showSection(name) {
+  document.querySelectorAll('#mobile button').forEach((x) => x.classList.toggle('on', x.dataset.sec === name));
+  document.querySelectorAll('main > section').forEach((s) => s.classList.toggle('show', s.dataset.name === name));
+}
+document.querySelectorAll('#mobile button').forEach((b) => b.addEventListener('click', () => showSection(b.dataset.sec)));
+if (localStorage.getItem('alpion_theme') === 'light') document.body.classList.add('light');
+$('themeBtn').addEventListener('click', () => {
+  document.body.classList.toggle('light');
+  localStorage.setItem('alpion_theme', document.body.classList.contains('light') ? 'light' : 'dark');
+});
+for (const [inp, out] of [['temp', 'tempV'], ['topp', 'topV']]) {
+  const sync = () => { $(out).textContent = $(inp).value; };
+  $(inp).addEventListener('input', sync); sync();
+}
+const EXAMPLES = [
+  [
+    "배열 처리 함수",
+    "숫자 배열을 받아 3의 배수만 골라 제곱의 합을 반환하는 함수 solve를 작성해줘."
+  ],
+  [
+    "소수 판별",
+    "Write a JavaScript function isPrime that checks whether a number is prime."
+  ],
+  [
+    "버블 정렬",
+    "버블 정렬로 배열을 오름차순 정렬한 새 배열을 반환하는 함수 bubbleSort를 작성해줘."
+  ],
+  [
+    "팩토리얼",
+    "n의 팩토리얼을 계산하는 함수 factorial를 작성해줘."
+  ],
+  [
+    "WebGL2 큐브",
+    "WebGL2와 행렬 연산으로 회전하는 정육면체를 만들어줘. 조건: 면마다 다른 색, 깊이 테스트 사용"
+  ],
+  [
+    "스타필드",
+    "별들이 화면 밖으로 날아오는 우주 스타필드 애니메이션을 만들어줘. 조건: 별 300개"
+  ]
+];
+EXAMPLES.forEach(([name, p]) => {
+  const b = document.createElement('button');
+  b.className = 'ex'; b.textContent = name;
+  b.addEventListener('click', () => { $('prompt').value = p; });
+  $('examples').appendChild(b);
+});
+
+// ---------- 추론 엔진(Web Worker) 연결
+const worker = new Worker('web/worker.js');
+worker.onmessage = (e) => {
+  const m = e.data;
+  if (m.type === 'progress') {
+    $('bar').firstElementChild.style.width = (100 * m.loaded / m.total).toFixed(1) + '%';
+    $('status').textContent = '가중치 내려받는 중… ' + (m.loaded / 1e6).toFixed(1) + ' / ' + (m.total / 1e6).toFixed(1) + ' MB';
+  } else if (m.type === 'ready') {
+    ready = true; $('send').disabled = false;
+    $('bar').firstElementChild.style.width = '0';
+    $('status').textContent = '준비 완료. 요청을 입력하고 생성을 누르세요.';
+    $('badge').textContent = '자체 학습 모델 · 파라미터 ' + (m.params / 1e6).toFixed(2) + 'M · 브라우저 안에서 계산';
+    const c = m.config;
+    $('modelInfo').innerHTML = '파라미터 ' + m.params.toLocaleString() + '개<br>Decoder-only Transformer · 층 ' + c.n_layers + ' · 차원 ' + c.dim + ' · 헤드 ' + c.n_heads + '(KV ' + c.n_kv_heads +
+      ')<br>컨텍스트 ' + c.ctx + ' 토큰 · 어휘 ' + c.vocab_size + '<br>가중치는 16비트로 줄여 전송(생성 결과는 원본과 동일함을 확인)';
+  } else if (m.type === 'reading') {
+    $('status').textContent = '요청문 읽는 중… ' + m.done + ' / ' + m.total + ' 토큰';
+  } else if (m.type === 'token') {
+    text += m.text;
+    if (performance.now() - lastPaint > 120) { showCode(text, false); lastPaint = performance.now(); $('status').textContent = '생성 중… ' + text.length + '자'; }
+  } else if (m.type === 'done') {
+    showCode(text.replace(/^\n+|\n+$/g, ''), true);
+    busy = false; $('send').disabled = false; $('stopBtn').disabled = true;
+    $('status').innerHTML = (m.stopped ? '중지됨' : m.finished ? '생성 완료' : '최대 길이에 도달해 멈춤') + ' · ' + m.tokens + '토큰 · ' + m.tok_per_s.toFixed(1) + '토큰/초' +
+      (m.truncated ? ' · 요청이 길어 앞부분을 잘랐습니다' : '') + (m.slides ? ' · 컨텍스트를 넘어 앞부분을 잊고 이어 썼습니다' : '') +
+      '<br>자동 검증은 이 화면에 없습니다. 미리보기 탭에서 직접 확인하세요.';
+  } else if (m.type === 'error') {
+    busy = false; $('send').disabled = !ready; $('stopBtn').disabled = true;
+    $('status').textContent = '오류: ' + m.message;
+  }
+};
+worker.onerror = (e) => { $('status').textContent = '오류: ' + e.message; };
+worker.postMessage({ type: 'load', base: new URL('web/', location.href).href });
+
+function generate(prompt) {
+  if (busy || !ready || !prompt.trim()) return;
+  busy = true; text = ''; showCode('', false);
+  if (matchMedia('(max-width: 860px)').matches) showSection('right');   // 휴대폰에서는 코드 화면으로 넘어가 생성 과정을 보여 준다
+  $('send').disabled = true; $('stopBtn').disabled = false; $('status').textContent = '요청문 읽는 중…';
+  worker.postMessage({ type: 'generate', prompt, temperature: +$('temp').value, top_p: +$('topp').value, max_tokens: +$('maxTok').value, seed: +$('seed').value });
+}
+$('send').addEventListener('click', () => generate($('prompt').value));
+$('prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('send').click(); });
+$('editBtn').addEventListener('click', () => {
+  const inst = $('prompt').value.trim();
+  if (!inst || !currentCode) { $('status').textContent = '수정할 내용을 입력하고, 오른쪽에 코드가 있어야 합니다.'; return; }
+  generate((/[가-힣]/.test(inst) ? '다음 코드를 수정해줘: ' : 'Modify this code: ') + inst + '\n\n' + currentCode);
+});
+$('stopBtn').addEventListener('click', () => worker.postMessage({ type: 'stop' }));
+$('copyBtn').addEventListener('click', () => navigator.clipboard.writeText(currentCode));
+$('dlBtn').addEventListener('click', () => {
+  const k = kindOf(currentCode), a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([currentCode], { type: 'text/plain' }));
+  a.download = k === 'html' ? 'index.html' : k === 'css' ? 'style.css' : 'script.js'; a.click();
+});
+$('runBtn').addEventListener('click', () => { $('preview').srcdoc = previewDoc(currentCode); });
+</script>
+</body>
+</html>
