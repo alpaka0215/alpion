@@ -1,0 +1,10 @@
+PASS  토크나이저 왕복
+PASS  인과 마스크
+PASS  KV cache 일치
+PASS  GQA·가중치 공유
+PASS  JS 격리 실행(무한 루프·메모리·권한)
+PASS  HTML 실행기(동작 검사·GLSL 오류)
+PASS  학습: 손실 감소·체크포인트 이어하기
+PASS  추론 엔진 재현성
+
+8/8 통과

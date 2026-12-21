@@ -1,0 +1,20 @@
+{"stage": "1-문법·구조 사전학습", "step": 100, "train_loss": 5.0383, "val_loss": 3.6682, "lr": 0.0015, "tok_per_s": 3160, "minutes": 3.24, "progress": 0.27, "params": 8377920, "time": 1797843786}
+{"stage": "1-문법·구조 사전학습", "step": 200, "train_loss": 2.7391, "val_loss": 2.876, "lr": 0.00075, "tok_per_s": 3145, "minutes": 6.5, "progress": 0.5414, "params": 8377920, "time": 1797843981}
+{"stage": "1-문법·구조 사전학습", "step": 300, "train_loss": 2.0528, "val_loss": 2.552, "lr": 0.000238, "tok_per_s": 3110, "minutes": 9.79, "progress": 0.8158, "params": 8377920, "time": 1797844179}
+{"stage": "2-명령 수행·알고리즘·오류 수정·장문", "step": 100, "train_loss": 0.9969, "val_loss": 0.717, "lr": 0.001, "tok_per_s": 2370, "minutes": 4.32, "progress": 0.0697, "params": 8377920, "time": 1797844602}
+{"stage": "2-명령 수행·알고리즘·오류 수정·장문", "step": 200, "train_loss": 0.6284, "val_loss": 0.4623, "lr": 0.000962, "tok_per_s": 2646, "minutes": 8.19, "progress": 0.1321, "params": 8377920, "time": 1797844834}
+{"stage": "2-명령 수행·알고리즘·오류 수정·장문", "step": 300, "train_loss": 0.535, "val_loss": 0.3502, "lr": 0.000917, "tok_per_s": 2632, "minutes": 12.08, "progress": 0.1949, "params": 8377920, "time": 1797845068}
+{"stage": "2-명령 수행·알고리즘·오류 수정·장문", "step": 400, "train_loss": 0.4086, "val_loss": 0.2793, "lr": 0.000851, "tok_per_s": 2395, "minutes": 16.36, "progress": 0.2638, "params": 8377920, "time": 1797845324}
+{"stage": "2-명령 수행·알고리즘·오류 수정·장문", "step": 500, "train_loss": 0.4458, "val_loss": 0.2477, "lr": 0.000778, "tok_per_s": 2704, "minutes": 20.14, "progress": 0.3249, "params": 8377920, "time": 1797845552}
+{"stage": "2-명령 수행·알고리즘·오류 수정·장문", "step": 600, "train_loss": 0.3156, "val_loss": 0.2362, "lr": 0.000703, "tok_per_s": 2945, "minutes": 23.62, "progress": 0.381, "params": 8377920, "time": 1797845760}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 100, "train_loss": 0.1744, "val_loss": 0.2417, "lr": 0.000787, "tok_per_s": 2891, "minutes": 3.54, "progress": 0.0886, "params": 8377920, "time": 1797846093}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 200, "train_loss": 0.1854, "val_loss": 0.2278, "lr": 0.000751, "tok_per_s": 3162, "minutes": 6.78, "progress": 0.1695, "params": 8377920, "time": 1797846287}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 300, "train_loss": 0.1448, "val_loss": 0.2152, "lr": 0.00069, "tok_per_s": 2980, "minutes": 10.22, "progress": 0.2554, "params": 8377920, "time": 1797846494}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 400, "train_loss": 0.1357, "val_loss": 0.2108, "lr": 0.000613, "tok_per_s": 3085, "minutes": 13.54, "progress": 0.3384, "params": 8377920, "time": 1797846693}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 500, "train_loss": 0.1109, "val_loss": 0.2018, "lr": 0.000518, "tok_per_s": 2922, "minutes": 17.04, "progress": 0.426, "params": 8377920, "time": 1797846903}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 600, "train_loss": 0.123, "val_loss": 0.1881, "lr": 0.000414, "tok_per_s": 2892, "minutes": 20.58, "progress": 0.5145, "params": 8377920, "time": 1797847115}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 700, "train_loss": 0.0871, "val_loss": 0.1724, "lr": 0.000306, "tok_per_s": 2675, "minutes": 24.41, "progress": 0.6102, "params": 8377920, "time": 1797847345}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 800, "train_loss": 0.1429, "val_loss": 0.1641, "lr": 0.000196, "tok_per_s": 2442, "minutes": 28.6, "progress": 0.7151, "params": 8377920, "time": 1797847597}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 900, "train_loss": 0.0488, "val_loss": 0.1538, "lr": 0.000115, "tok_per_s": 2528, "minutes": 32.65, "progress": 0.8163, "params": 8377920, "time": 1797847840}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 1000, "train_loss": 0.1241, "val_loss": 0.1471, "lr": 6.7e-05, "tok_per_s": 2733, "minutes": 36.4, "progress": 0.91, "params": 8377920, "time": 1797848065}
+{"stage": "2b-요청문 조건 반영 강화(과제 비율 조절)", "step": 1100, "train_loss": 0.0641, "val_loss": 0.1426, "lr": 5e-05, "tok_per_s": 2698, "minutes": 40.2, "progress": 1.0, "params": 8377920, "time": 1797848292}

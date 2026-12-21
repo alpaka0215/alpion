@@ -1,0 +1,33 @@
+{
+ "vocab_size": 5000,
+ "public": {
+  "seen": 1651,
+  "size": 71,
+  "minified": 63,
+  "syntax": 1,
+  "dup": 74,
+  "kept": 1442,
+  "bytes": 3327138
+ },
+ "tokens": {
+  "public_train": 1076623,
+  "public_val": 33167,
+  "synthcode_train": 5075813,
+  "instruct_train": 9317129,
+  "instruct_val": 280569
+ },
+ "bytes_per_token": {
+  "public_train": 3.02,
+  "public_val": 3.07,
+  "synthcode_train": 2.55,
+  "instruct_train": 2.68,
+  "instruct_val": 2.7
+ },
+ "example_tokens": {
+  "median": 215,
+  "p90": 1059,
+  "max": 1715,
+  "over_1024": 2599,
+  "n": 20063
+ }
+}

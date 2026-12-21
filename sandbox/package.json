@@ -1,0 +1,15 @@
+{
+  "name": "alpion-sandbox",
+  "version": "1.0.0",
+  "description": "Alpion 격리 실행기 (puppeteer-core 로 설치된 Chrome 을 구동)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

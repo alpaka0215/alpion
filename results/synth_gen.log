@@ -1,0 +1,86 @@
+Exception ignored in: <_io.TextIOWrapper name=4 encoding='utf-8'>
+Traceback (most recent call last):
+  File "/home/claude/zerocoder/sandbox/runner.py", line 55, in batch
+    def feed(batch=pending, proc=proc):
+BrokenPipeError: [Errno 32] Broken pipe
+Exception ignored in: <_io.TextIOWrapper name=6 encoding='utf-8'>
+Traceback (most recent call last):
+  File "/home/claude/zerocoder/sandbox/runner.py", line 55, in batch
+    def feed(batch=pending, proc=proc):
+BrokenPipeError: [Errno 32] Broken pipe
+Exception ignored in: <_io.TextIOWrapper name=4 encoding='utf-8'>
+Traceback (most recent call last):
+  File "/home/claude/zerocoder/sandbox/runner.py", line 55, in batch
+    def feed(batch=pending, proc=proc):
+BrokenPipeError: [Errno 32] Broken pipe
+Exception ignored in: <_io.TextIOWrapper name=6 encoding='utf-8'>
+Traceback (most recent call last):
+  File "/home/claude/zerocoder/sandbox/runner.py", line 55, in batch
+    def feed(batch=pending, proc=proc):
+BrokenPipeError: [Errno 32] Broken pipe
+Chrome 실행 검증: 3435 / 9778 페이지
+  [실행 검증 실패] counter (False, True, False, True, 'dark') [] [{'i': 6, 't': 'num', 's': '#count', 'want': 0, 'got': '42'}]
+  [실행 검증 실패] snake (40, 200, False) [] [{'i': 5, 't': 'draw', 'want': 20, 'got': '19'}]
+  [실행 검증 실패] edit ('counter', 'start', (False, True, False, True, 'dark')) [] [{'i': 6, 't': 'num', 's': '#count', 'want': 0, 'got': '42'}]
+{
+ "generated": {
+  "test_combo": 2094,
+  "train": 20063,
+  "val": 634,
+  "test_novel": 340,
+  "test_indist": 653
+ },
+ "chrome_verified": 3435,
+ "test_combo_removed_code_overlap": 6,
+ "by_family_train": {
+  "fix_html": 1825,
+  "css_button": 181,
+  "cardgrid": 158,
+  "fn": 2826,
+  "searchfilter": 173,
+  "pipe": 3409,
+  "darkmode": 163,
+  "edit": 1165,
+  "pong": 179,
+  "landing": 210,
+  "fix_js": 3768,
+  "platformer": 194,
+  "converter": 185,
+  "counter": 191,
+  "glcube": 197,
+  "calculator": 139,
+  "shader": 180,
+  "life": 169,
+  "snake": 192,
+  "wave": 190,
+  "css_anim": 131,
+  "cube3d": 200,
+  "charcount": 182,
+  "todo": 200,
+  "css_grid": 129,
+  "countdown": 166,
+  "starfield": 172,
+  "catch": 159,
+  "breakout": 186,
+  "tabs": 171,
+  "stopwatch": 153,
+  "paint": 199,
+  "randomcolor": 136,
+  "glshape": 206,
+  "fetchlist": 202,
+  "form": 178,
+  "particles": 210,
+  "topdown": 159,
+  "css_center": 45,
+  "modal": 193,
+  "guess": 199,
+  "balls": 167,
+  "clock": 183,
+  "accordion": 172,
+  "css_card": 156,
+  "shooter": 115
+ },
+ "test_combo_code_in_train": 0,
+ "test_indist_code_in_train": 438
+}
+dropped: {'counter:exec': 1, 'snake:exec': 1, 'edit:exec': 1, 'duplicate': 2030}

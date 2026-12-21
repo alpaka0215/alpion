@@ -1,0 +1,21 @@
+공개 코드: {'seen': 1651, 'size': 71, 'minified': 63, 'syntax': 1, 'dup': 74, 'kept': 1442, 'bytes': 3327138}
+  merge 500/4739
+  merge 1000/4739
+  merge 1500/4739
+  merge 2000/4739
+  merge 2500/4739
+  merge 3000/4739
+  merge 3500/4739
+  merge 4000/4739
+  merge 4500/4739
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/claude/zerocoder/data/prepare.py", line 136, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/zerocoder/data/prepare.py", line 128, in main
+    assert tok.decode(tok.encode(s)) == s, "토크나이저 왕복 검증 실패"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 토크나이저 왕복 검증 실패
+DONE
