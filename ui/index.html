@@ -18,7 +18,7 @@ button:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button:disabled { opacity: .5; cursor: default; }
 main { flex: 1; display: grid; grid-template-columns: 250px minmax(320px, 1fr) minmax(360px, 1.2fr); min-height: 0; }
-section { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+section { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
 .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--panel); }
 .tabs button { border: none; border-radius: 0; background: none; flex: 1; padding: 10px 4px; color: var(--dim); border-bottom: 2px solid transparent; }
 .tabs button.on { color: var(--fg); border-bottom-color: var(--accent); }
@@ -54,7 +54,7 @@ td, th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: lef
 .hint { color: var(--dim); font-size: 12px; line-height: 1.5; }
 nav#mobile { display: none; }
 @media (max-width: 900px) {
-  main { grid-template-columns: 1fr; }
+  main { grid-template-columns: minmax(0, 1fr); }
   section { display: none; border-right: 0; }
   section.show { display: flex; }
   nav#mobile { display: flex; border-top: 1px solid var(--line); background: var(--panel); }
@@ -143,7 +143,8 @@ function hlCSS(src) {
     c ? '<span class="c">' + c + '</span>' : sel ? '<span class="t">' + sel + '</span>' : '<span class="p">' + prop + '</span>' + colon + '<span class="s">' + val + '</span>');
 }
 function hlTag(tag) {
-  return esc(tag).replace(/^(&lt;\/?)([\w-]+)/, '$1<span class="t">$2</span>').replace(/([\w-]+)(=)("[^"]*"|'[^']*')/g, '<span class="a">$1</span>$2<span class="s">$3</span>');
+  // 속성을 먼저 칠하고 태그 이름을 나중에 칠한다(순서를 바꾸면 방금 넣은 span 의 class 속성까지 다시 칠해져 깨진다)
+  return esc(tag).replace(/([\w-]+)(=)("[^"]*"|'[^']*')/g, '<span class="a">$1</span>$2<span class="s">$3</span>').replace(/^(&lt;\/?)([\w-]+)/, '$1<span class="t">$2</span>');
 }
 function hlHTML(src) {
   const re = /(<script[^>]*>)([\s\S]*?)(<\/script>|$)|(<style[^>]*>)([\s\S]*?)(<\/style>|$)|(<!--[\s\S]*?-->)|(<\/?[a-zA-Z!][^>]*>)/g;

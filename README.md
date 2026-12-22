@@ -39,8 +39,24 @@ Canvas·WebGL 페이지의 자동 검사는 "오류 없이 그려지는지" 위�
 
 ## 브라우저에서 바로 실행 (설치 없음)
 
-https://alpaka0215.github.io/alpion/ — 가중치(16비트로 줄인 약 17MB)를 내려받아 **브라우저 안에서** 모델을 계산합니다(`index.html`, `web/worker.js`).
-서버판과 같은 요청에 글자까지 같은 결과가 나오는 것을 확인했습니다. 속도는 서버판보다 느리고(시험 환경에서 약 35~40토큰/초), 실행 검증·자동 수정(에이전트)은 없습니다.
+두 가지 판이 있습니다.
+
+| | 공개 모델판 (`index.html`) | 직접 학습판 (`scratch.html`) |
+|---|---|---|
+| 주소 | https://alpaka0215.github.io/alpion/ | https://alpaka0215.github.io/alpion/scratch.html |
+| 코드를 쓰는 모델 | 허깅페이스에 공개된 Qwen2.5-Coder (0.5B~7B 중 선택) | 이 저장소에서 바닥부터 학습한 838만 파라미터 모델 |
+| 처음 내려받는 양 | 수백 MB~수 GB (모델에 따라) | 약 17MB |
+| 필요한 것 | WebGPU 지원 브라우저 (iOS 26 이상 Safari, 최신 Chrome·Edge) | 최신 브라우저면 됨 |
+| 다룰 수 있는 요청 | 일반적인 코딩 요청 | 학습한 종류만 |
+
+**공개 모델판은 "외부 사전 학습 모델을 쓰지 않는다"는 이 프로젝트의 처음 원칙을 따르지 않습니다.** 코드를 쓰는 실력은 Alibaba 가 학습·공개한 모델에서 나오고,
+Alpion 이 하는 일은 그 모델에게 여러 번 쓰게 한 뒤 격리된 틀에서 실제로 실행해 오류 없는 결과를 고르는 것(오류가 나면 오류 내용을 돌려 고치게 함)입니다.
+파일 하나(`index.html`)로 되어 있고, 실행 도구(WebLLM)와 모델은 처음 사용할 때 인터넷에서 받아 브라우저에 저장합니다. 요청 내용은 서버로 보내지 않습니다.
+
+확인한 범위: 화면, 코드 추출, 실행 검증, 수정 반복은 가짜 모델을 끼워 실제 브라우저에서 시험했습니다. **실제 공개 모델을 내려받아 돌리는 것은 개발 환경(GPU 없음, 해당 주소 접속 차단)에서 시험하지 못했습니다.**
+검증은 "오류 없이 실행되는지"까지이며, 요청한 기능이 다 들어갔는지는 확인하지 않습니다.
+
+직접 학습판은 서버판과 같은 요청에 글자까지 같은 결과가 나오는 것을 확인했고, 속도는 시험 환경에서 약 35~40토큰/초였습니다.
 
 ## 2. 폴더 구성
 
@@ -49,7 +65,7 @@ https://alpaka0215.github.io/alpion/ — 가중치(16비트로 줄인 약 17MB)�
 | `model/model.py` | 신경망 전체(Decoder-only Transformer, RoPE, RMSNorm, GQA, SwiGLU, KV cache). 크기 설정 `tiny`~`xl` |
 | `tokenizer/bpe.py`, `tokenizer/vocab.json` | 직접 구현한 바이트 단위 BPE 토크나이저와 학습된 어휘 |
 | `data/fetch_public.sh` | 공개 코드(CC0·MIT) 내려받기 |
-| `data/synth_gen.py`, `data/fnlib.py`, `data/webgen_*.py` | 합성 과제 생성기(함수 100여 종, 조합형 함수, 페이지 33종, CSS, 오류 수정, 편집) + 실행 검증 + 분할 |
+| `data/synth_gen.py`, `data/fnlib.py`, `data/webgen_*.py` | 합성 과제 생성기(함수 109종 — 그중 17종은 평가 전용, 조합형 함수, 페이지 36종, CSS 5종, 오류 수정, 편집) + 실행 검증 + 분할 |
 | `data/prepare.py` | 공개 코드 필터링·문법 검증·중복 제거, 토크나이저 학습, 토큰 파일 생성 |
 | `data/build/` | 만들어진 데이터(jsonl)와 토큰 파일(bin), 데이터 통계 |
 | `train.py`, `run_curriculum.sh` | 학습 프로그램과 단계별 학습 스크립트 |
@@ -61,7 +77,8 @@ https://alpaka0215.github.io/alpion/ — 가중치(16비트로 줄인 약 17MB)�
 | `server/app.py`, `ui/index.html` | HTTP API 서버와 웹 화면 |
 | `eval/benchmark.py`, `eval/make_report.py` | 자동 평가와 보고서 생성 |
 | `tests/run_tests.py` | 구성 요소 자동 테스트 |
-| `index.html`, `web/` | 브라우저 전용판(자바스크립트로 옮긴 추론 엔진, 브라우저용 가중치, 내보내기 스크립트) |
+| `index.html` | 공개 모델판(단일 파일) |
+| `scratch.html`, `web/` | 직접 학습판(자바스크립트로 옮긴 추론 엔진, 브라우저용 가중치, 내보내기 스크립트) |
 | `eval/diagnose.py` | 자동 채점의 느슨한 부분을 보정하는 사후 점검 |
 | `results/` | 학습 기록, 벤치마크 결과, 보고서 |
 
@@ -129,7 +146,7 @@ mdn/dom-examples, mdn/learning-area, mdn/css-examples, mdn/js-examples, mdn/webg
 **분할(암기와 일반화를 구분하기 위한 설계)**
 - `test_indist`: 학습한 조건 조합을 다른 문장·이름·색으로 물은 새 예제
 - `test_combo`: 조건 조합 자체를 학습에서 통째로 뺀 것(정답 코드가 학습 데이터에 없음)
-- `test_novel`: 함수 종류 자체를 학습에서 통째로 뺀 것(lcm, median, 삽입 정렬, DFS, 동전 교환 등 16종)
+- `test_novel`: 함수 종류 자체를 학습에서 통째로 뺀 것(lcm, median, 삽입 정렬, DFS, 동전 교환 등 17종)
 
 데이터 다시 만들기:
 ```bash

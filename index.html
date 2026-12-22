@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Alpion — 브라우저에서 바로 실행</title>
+<title>Alpion — 내 기기에서 도는 코딩 AI</title>
+<!--
+  Alpion 공개 모델판 (단일 HTML 파일)
+  - 코드를 쓰는 모델: 허깅페이스에 공개된 Qwen2.5-Coder (Alibaba 가 학습·공개한 모델). 이 파일은 그 모델을 학습시키지 않고 그대로 쓴다.
+  - 실행 도구: WebLLM (@mlc-ai/web-llm). 모델을 처음 한 번 내려받아 브라우저에 저장한 뒤, 이 기기의 GPU 로 계산한다. 서버로 요청을 보내지 않는다.
+  - Alpion 이 하는 일: 같은 모델에게 여러 번 쓰게 하고, 각 결과를 격리된 틀(iframe)에서 실제로 실행해 오류가 없는 것을 고른다. 오류가 나면 오류 내용을 모델에 돌려 고치게 한다.
+  - 모델 파일은 이 HTML 안에 들어 있지 않다(수백 MB 이상). 처음 사용할 때 인터넷이 필요하다.
+-->
 <style>
 :root { --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --fg:#e6e9ef; --dim:#8b93a3; --accent:#5b9dff; --ok:#3ecf8e; --bad:#ff6b6b; --code:#0b0d11; --warn:#3a3116; --warnfg:#f3d68a; }
 body.light { --bg:#f5f6f8; --panel:#ffffff; --line:#d9dde5; --fg:#1c2230; --dim:#667085; --accent:#2563eb; --ok:#0f9d63; --bad:#d92d20; --code:#f8f9fb; --warn:#fff6dc; --warnfg:#7a5b00; }
@@ -21,19 +28,22 @@ button:disabled { opacity: .5; cursor: default; }
 #notice { background: var(--warn); color: var(--warnfg); padding: 9px 14px; font-size: 14px; line-height: 1.5; }
 #notice a { color: inherit; font-weight: 700; }
 main { flex: 1; display: grid; grid-template-columns: minmax(320px, 0.9fr) minmax(360px, 1.3fr); min-height: 0; }
-section { min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+section { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
 #left { overflow: auto; padding: 14px; gap: 12px; }
-textarea, input[type=number] { width: 100%; background: var(--code); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 15px; }
-#prompt { height: 120px; resize: vertical; }
+textarea, input[type=number], select { width: 100%; background: var(--code); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-family: inherit; font-size: 15px; }
+#prompt { height: 120px; resize: vertical; flex-shrink: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--panel); }
 .ex { font-size: 13px; padding: 6px 10px; border-radius: 99px; color: var(--dim); }
 label { font-size: 13px; color: var(--dim); display: block; margin: 8px 0 3px; }
 input[type=range] { width: 100%; }
-details { border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; background: var(--panel); }
 summary { cursor: pointer; font-size: 14px; color: var(--dim); }
-#status { font-size: 14px; color: var(--dim); line-height: 1.6; min-height: 44px; }
+#status { font-size: 14px; color: var(--dim); line-height: 1.6; min-height: 24px; }
 #bar { height: 6px; background: var(--line); border-radius: 4px; overflow: hidden; }
 #bar div { height: 100%; width: 0; background: var(--accent); transition: width .15s; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; margin: 2px 4px 2px 0; border: 1px solid var(--line); color: var(--dim); }
+.chip.ok { color: var(--ok); border-color: var(--ok); }
+.chip.bad { color: var(--bad); border-color: var(--bad); }
 .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--panel); }
 .tabs button { border: none; border-radius: 0; background: none; flex: 1; padding: 11px 4px; color: var(--dim); border-bottom: 2px solid transparent; }
 .tabs button.on { color: var(--fg); border-bottom-color: var(--accent); }
@@ -46,49 +56,56 @@ pre { margin: 0; padding: 12px; background: var(--code); font-family: ui-monospa
 body.light .k { color: #7c3aed; } body.light .s { color: #15803d; } body.light .n { color: #c2410c; } body.light .t { color: #1d4ed8; } body.light .a { color: #b45309; } body.light .p { color: #0e7490; }
 nav#mobile { display: none; }
 @media (max-width: 860px) {
-  main { grid-template-columns: 1fr; }
+  main { grid-template-columns: minmax(0, 1fr); }
   section { display: none; border-right: 0; }
   section.show { display: flex; }
   nav#mobile { display: flex; border-top: 1px solid var(--line); background: var(--panel); }
   nav#mobile button { flex: 1; border: 0; border-radius: 0; padding: 13px 0; background: none; color: var(--dim); }
   nav#mobile button.on { color: var(--accent); }
   #badge { display: none; }
+  header h1 { flex: 1; }
 }
 </style>
 </head>
 <body>
 <header>
   <h1>Alpion</h1>
-  <div id="badge">모델을 불러오는 중…</div>
-  <a href="results/REPORT.html">측정 보고서</a>
+  <div id="badge">모델을 아직 불러오지 않았습니다</div>
+  <a href="scratch.html">직접 학습판</a>
   <a href="https://github.com/alpaka0215/alpion">저장소</a>
   <button id="themeBtn" title="밝게/어둡게">◐</button>
 </header>
-<div id="notice">직접 학습시킨 약 838만 파라미터 소형 모델이 <b>이 브라우저 안에서</b> 계산합니다(외부 AI·서버 없음). 함수 작성은 비교적 잘하지만, 페이지·게임은 요청과 다른 것이 나오는 경우가 많고 처음 보는 종류의 요청에는 무관한 코드를 냅니다. 실측 수준은 <a href="results/REPORT.html">측정 보고서</a>에 있습니다.</div>
+<div id="notice">코드를 쓰는 모델은 공개된 <b>Qwen2.5-Coder</b>이고, 계산은 <b>이 기기 안에서만</b> 합니다(요청 내용을 서버로 보내지 않음). Alpion은 여러 번 쓰게 한 뒤 실제로 실행해 오류 없는 결과를 고릅니다. 처음 한 번은 모델을 내려받아야 합니다.</div>
 <main>
   <section id="left" class="show" data-name="left">
-    <textarea id="prompt" placeholder="예) 숫자 배열을 받아 3의 배수만 골라 제곱의 합을 반환하는 함수 solve를 작성해줘."></textarea>
+    <div class="box">
+      <label style="margin-top:0">모델 (클수록 잘하지만 무겁습니다)</label>
+      <select id="model"></select>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="loadBtn">모델 불러오기</button>
+        <span id="modelNote" style="font-size:13px;color:var(--dim)"></span>
+      </div>
+      <div id="bar" style="margin-top:8px"><div></div></div>
+    </div>
+    <textarea id="prompt" placeholder="예) 방향키로 움직이는 스네이크 게임을 만들어줘. 점수 표시, 벽에 닿으면 게임 오버."></textarea>
     <div class="row">
       <button class="primary" id="send" disabled>생성</button>
       <button id="editBtn" title="오른쪽 코드에 대해 변경을 요청합니다">현재 코드 수정 요청</button>
       <button id="stopBtn" disabled>중지</button>
     </div>
-    <div id="bar"><div></div></div>
-    <div id="status">가중치 파일(약 17MB)을 내려받는 중입니다…</div>
+    <div id="status"></div>
+    <div id="chips"></div>
     <div>
-      <label>요청대로 나오는 것을 확인한 예시 (눌러서 입력)</label>
+      <label>예시 요청 (눌러서 입력)</label>
       <div class="row" id="examples"></div>
     </div>
-    <details>
+    <details class="box">
       <summary>생성 설정</summary>
-      <label>Temperature <b id="tempV"></b> (0이면 항상 같은 결과)</label><input id="temp" type="range" min="0" max="1.5" step="0.05" value="0">
-      <label>Top-P <b id="topV"></b></label><input id="topp" type="range" min="0.1" max="1" step="0.05" value="0.95">
-      <label>최대 생성 토큰</label><input id="maxTok" type="number" value="1700" min="50" max="4000">
+      <label>최대 시도 횟수 (실행해서 오류가 나면 고치거나 다시 씁니다)</label><input id="attempts" type="number" value="3" min="1" max="6">
+      <label>Temperature <b id="tempV"></b></label><input id="temp" type="range" min="0" max="1.2" step="0.05" value="0.2">
+      <label>Top-P <b id="topV"></b></label><input id="topp" type="range" min="0.1" max="1" step="0.05" value="0.9">
+      <label>최대 생성 토큰</label><input id="maxTok" type="number" value="3000" min="200" max="7000">
       <label>시드</label><input id="seed" type="number" value="0">
-    </details>
-    <details>
-      <summary>모델 정보</summary>
-      <div id="modelInfo" style="font-size:14px;line-height:1.7;color:var(--dim);margin-top:6px"></div>
     </details>
   </section>
   <section id="right" data-name="right">
@@ -99,10 +116,23 @@ nav#mobile { display: none; }
   </section>
 </main>
 <nav id="mobile"><button data-sec="left" class="on">요청</button><button data-sec="right">코드·미리보기</button></nav>
-<script>
+<script type="module">
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-let currentCode = '', busy = false, ready = false, text = '', lastPaint = 0;
+const MOBILE = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+const LIB_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.89';
+// 화면에 보여 줄 모델: 코딩용으로 공개된 Qwen2.5-Coder 계열 (필요 메모리는 WebLLM 이 밝힌 값)
+const MODELS = [
+  ['Qwen2.5-Coder-0.5B-Instruct-q4f16_1-MLC', '0.5B · 메모리 약 0.9GB · 가장 가벼움'],
+  ['Qwen2.5-Coder-1.5B-Instruct-q4f16_1-MLC', '1.5B · 메모리 약 1.6GB · 휴대폰 권장'],
+  ['Qwen2.5-Coder-3B-Instruct-q4f16_1-MLC', '3B · 메모리 약 2.5GB · PC 권장'],
+  ['Qwen2.5-Coder-7B-Instruct-q4f16_1-MLC', '7B · 메모리 약 5.1GB · 그래픽 메모리 넉넉한 PC'],
+];
+const SYSTEM = 'You are Alpion, a coding assistant. Reply with code only, inside ONE fenced code block, with no explanation before or after. ' +
+  'If the request is for a page, app, UI, animation or game: write one complete self-contained HTML file with inline <style> and <script>, using no external files, images or libraries. ' +
+  'If the request is only for a function or snippet: write plain JavaScript. Keep any user-facing text in the language of the request.';
+
+let lib = null, engine = null, loadedModel = null, busy = false, stopFlag = false, currentCode = '', lastPaint = 0;
 
 // ---------- 구문 강조 (직접 구현)
 const KW = 'const|let|var|function|return|if|else|for|while|do|break|continue|class|new|this|extends|super|import|export|from|async|await|try|catch|finally|throw|typeof|instanceof|of|in|switch|case|default|true|false|null|undefined';
@@ -120,7 +150,8 @@ function hlCSS(src) {
     c ? '<span class="c">' + c + '</span>' : sel ? '<span class="t">' + sel + '</span>' : '<span class="p">' + prop + '</span>' + colon + '<span class="s">' + val + '</span>');
 }
 function hlTag(tag) {
-  return esc(tag).replace(/^(&lt;\/?)([\w-]+)/, '$1<span class="t">$2</span>').replace(/([\w-]+)(=)("[^"]*"|'[^']*')/g, '<span class="a">$1</span>$2<span class="s">$3</span>');
+  // 속성을 먼저 칠하고 태그 이름을 나중에 칠한다(순서를 바꾸면 방금 넣은 span 의 class 속성까지 다시 칠해져 깨진다)
+  return esc(tag).replace(/([\w-]+)(=)("[^"]*"|'[^']*')/g, '<span class="a">$1</span>$2<span class="s">$3</span>').replace(/^(&lt;\/?)([\w-]+)/, '$1<span class="t">$2</span>');
 }
 function hlHTML(src) {
   const re = /(<script[^>]*>)([\s\S]*?)(<\/script>|$)|(<style[^>]*>)([\s\S]*?)(<\/style>|$)|(<!--[\s\S]*?-->)|(<\/?[a-zA-Z!][^>]*>)/g;
@@ -142,18 +173,65 @@ function kindOf(code) {
   if (/^(@media|@keyframes|[.#]?[a-z][\w\-.#: >,]*\s*\{)/.test(s) && !/function|=>|const /.test(s)) return 'css';
   return 'js';
 }
+function jsDoc(code) {
+  return '<pre id="o" style="font:14px monospace;padding:12px"></pre><script>const o=document.getElementById("o");console.log=(...a)=>{o.textContent+=a.join(" ")+"\\n"};<\/script><script>' +
+    code.replace(/<\/script>/gi, '<\\/script>') + '<\/script><script>o.textContent+="(오류 없이 실행됨 — 함수 정의만 있으면 출력이 없습니다)";<\/script>';
+}
 function previewDoc(code) {
   const k = kindOf(code);
   if (k === 'html') return code;
   if (k === 'css') return '<style>' + code + '</style><div class="box card btn container grid loader item">CSS 미리보기</div>';
-  return '<pre id="o" style="font:14px monospace;padding:12px"></pre><script>const o=document.getElementById("o");console.log=(...a)=>{o.textContent+=a.join(" ")+"\\n"};try{' +
-    code.replace(/<\/script>/g, '') + '\no.textContent+="(오류 없이 실행됨 — 함수 정의는 결과를 출력하지 않습니다)";}catch(e){o.textContent+=e}<\/script>';
+  return jsDoc(code);
 }
 function showCode(code, final) {
   currentCode = code;
   const k = kindOf(code);
   $('code').innerHTML = k === 'html' ? hlHTML(code) : k === 'css' ? hlCSS(code) : hlJS(code);
   if (final) $('preview').srcdoc = previewDoc(code);
+}
+
+// ---------- 모델이 낸 글에서 코드만 꺼내기
+function extractCode(text) {
+  const blocks = [...text.matchAll(/```[a-zA-Z0-9]*[ \t]*\n([\s\S]*?)```/g)].map((m) => m[1]);
+  if (blocks.length) return blocks.sort((a, b) => b.length - a.length)[0].trim();
+  const open = text.match(/```[a-zA-Z0-9]*[ \t]*\n([\s\S]*)$/);          // 닫는 ``` 없이 끝난 경우(길이 제한 등)
+  return (open ? open[1] : text).trim();
+}
+
+// ---------- 실행 검증: 격리된 iframe 에서 실제로 실행해 오류를 모은다
+let verifySeq = 0;
+function runInSandbox(doc) {
+  return new Promise((resolve) => {
+    const id = 'v' + (++verifySeq);
+    const probe = '<script>(function(){var errs=[];window.addEventListener("error",function(e){errs.push(e.message||"리소스를 불러오지 못함")});' +
+      'window.addEventListener("unhandledrejection",function(e){errs.push("Promise 오류: "+(e.reason&&e.reason.message||e.reason))});' +
+      'window.alert=function(){};window.confirm=function(){return true};window.prompt=function(){return ""};' +
+      'setTimeout(function(){parent.postMessage({alpion:"' + id + '",errs:errs.slice(0,3),body:(document.body?document.body.innerHTML.length:0)},"*")},1200)})();<\/script>';
+    const f = document.createElement('iframe');
+    f.setAttribute('sandbox', 'allow-scripts');
+    f.style.cssText = 'position:fixed;left:-9999px;top:0;width:800px;height:600px;visibility:hidden';
+    let done = false;
+    const finish = (r) => { if (done) return; done = true; window.removeEventListener('message', onMsg); f.remove(); resolve(r); };
+    const onMsg = (e) => { if (e.source === f.contentWindow && e.data && e.data.alpion === id) finish({ errors: e.data.errs, body: e.data.body }); };
+    window.addEventListener('message', onMsg);
+    setTimeout(() => finish({ errors: ['실행이 끝나지 않음 (무한 루프 가능성)'], body: 0 }), 4500);
+    f.srcdoc = probe + doc;
+    document.body.appendChild(f);
+  });
+}
+async function verify(code, truncated) {
+  if (!code.trim()) return { ok: false, message: '빈 출력' };
+  if (truncated) return { ok: false, message: '길이 제한에 걸려 코드가 중간에 끊김', noRepair: true };
+  const k = kindOf(code);
+  if (k === 'css') {
+    const bal = (code.match(/\{/g) || []).length === (code.match(/\}/g) || []).length;
+    return bal ? { ok: true, kind: k } : { ok: false, message: 'CSS 중괄호 짝이 맞지 않음' };
+  }
+  if (k === 'html' && !/<\/html>\s*$/i.test(code) && /<html/i.test(code)) return { ok: false, message: 'HTML 이 </html> 로 끝나지 않음 (끊긴 코드)' };
+  const r = await runInSandbox(k === 'html' ? code : jsDoc(code));
+  if (r.errors.length) return { ok: false, message: String(r.errors[0]).slice(0, 200) };
+  if (k === 'html' && r.body < 20) return { ok: false, message: '화면에 표시되는 내용이 거의 없음' };
+  return { ok: true, kind: k };
 }
 
 // ---------- 화면 전환·테마·설정
@@ -175,31 +253,14 @@ for (const [inp, out] of [['temp', 'tempV'], ['topp', 'topV']]) {
   const sync = () => { $(out).textContent = $(inp).value; };
   $(inp).addEventListener('input', sync); sync();
 }
+if (MOBILE) $('maxTok').value = 1800;
 const EXAMPLES = [
-  [
-    "배열 처리 함수",
-    "숫자 배열을 받아 3의 배수만 골라 제곱의 합을 반환하는 함수 solve를 작성해줘."
-  ],
-  [
-    "소수 판별",
-    "Write a JavaScript function isPrime that checks whether a number is prime."
-  ],
-  [
-    "버블 정렬",
-    "버블 정렬로 배열을 오름차순 정렬한 새 배열을 반환하는 함수 bubbleSort를 작성해줘."
-  ],
-  [
-    "팩토리얼",
-    "n의 팩토리얼을 계산하는 함수 factorial를 작성해줘."
-  ],
-  [
-    "WebGL2 큐브",
-    "WebGL2와 행렬 연산으로 회전하는 정육면체를 만들어줘. 조건: 면마다 다른 색, 깊이 테스트 사용"
-  ],
-  [
-    "스타필드",
-    "별들이 화면 밖으로 날아오는 우주 스타필드 애니메이션을 만들어줘. 조건: 별 300개"
-  ]
+  ['스네이크 게임', '방향키로 움직이는 스네이크 게임을 만들어줘. 점수 표시, 벽에 닿으면 게임 오버.'],
+  ['할 일 목록', '할 일 목록 앱을 만들어줘. 추가, 완료 표시, 삭제가 되고 새로고침해도 남아 있게.'],
+  ['계산기', '버튼을 눌러 계산하는 사칙연산 계산기를 만들어줘. 다크 테마.'],
+  ['튀는 공', 'Canvas로 공 20개가 중력을 받아 벽에 튕기는 애니메이션을 만들어줘.'],
+  ['틱택토', '두 명이 번갈아 두는 틱택토 게임을 만들어줘. 승자 표시와 다시 하기 버튼.'],
+  ['중앙값 함수', '숫자 배열의 중앙값을 반환하는 자바스크립트 함수 median을 작성해줘.'],
 ];
 EXAMPLES.forEach(([name, p]) => {
   const b = document.createElement('button');
@@ -207,56 +268,141 @@ EXAMPLES.forEach(([name, p]) => {
   b.addEventListener('click', () => { $('prompt').value = p; });
   $('examples').appendChild(b);
 });
+MODELS.forEach(([id, label]) => { const o = document.createElement('option'); o.value = id; o.textContent = label; $('model').appendChild(o); });
 
-// ---------- 추론 엔진(Web Worker) 연결
-const worker = new Worker('web/worker.js');
-worker.onmessage = (e) => {
-  const m = e.data;
-  if (m.type === 'progress') {
-    $('bar').firstElementChild.style.width = (100 * m.loaded / m.total).toFixed(1) + '%';
-    $('status').textContent = '가중치 내려받는 중… ' + (m.loaded / 1e6).toFixed(1) + ' / ' + (m.total / 1e6).toFixed(1) + ' MB';
-  } else if (m.type === 'ready') {
-    ready = true; $('send').disabled = false;
-    $('bar').firstElementChild.style.width = '0';
-    $('status').textContent = '준비 완료. 요청을 입력하고 생성을 누르세요.';
-    $('badge').textContent = '자체 학습 모델 · 파라미터 ' + (m.params / 1e6).toFixed(2) + 'M · 브라우저 안에서 계산';
-    const c = m.config;
-    $('modelInfo').innerHTML = '파라미터 ' + m.params.toLocaleString() + '개<br>Decoder-only Transformer · 층 ' + c.n_layers + ' · 차원 ' + c.dim + ' · 헤드 ' + c.n_heads + '(KV ' + c.n_kv_heads +
-      ')<br>컨텍스트 ' + c.ctx + ' 토큰 · 어휘 ' + c.vocab_size + '<br>가중치는 16비트로 줄여 전송(생성 결과는 원본과 동일함을 확인)';
-  } else if (m.type === 'reading') {
-    $('status').textContent = '요청문 읽는 중… ' + m.done + ' / ' + m.total + ' 토큰';
-  } else if (m.type === 'token') {
-    text += m.text;
-    if (performance.now() - lastPaint > 120) { showCode(text, false); lastPaint = performance.now(); $('status').textContent = '생성 중… ' + text.length + '자'; }
-  } else if (m.type === 'done') {
-    showCode(text.replace(/^\n+|\n+$/g, ''), true);
-    busy = false; $('send').disabled = false; $('stopBtn').disabled = true;
-    $('status').innerHTML = (m.stopped ? '중지됨' : m.finished ? '생성 완료' : '최대 길이에 도달해 멈춤') + ' · ' + m.tokens + '토큰 · ' + m.tok_per_s.toFixed(1) + '토큰/초' +
-      (m.truncated ? ' · 요청이 길어 앞부분을 잘랐습니다' : '') + (m.slides ? ' · 컨텍스트를 넘어 앞부분을 잊고 이어 썼습니다' : '') +
-      '<br>자동 검증은 이 화면에 없습니다. 미리보기 탭에서 직접 확인하세요.';
-  } else if (m.type === 'error') {
-    busy = false; $('send').disabled = !ready; $('stopBtn').disabled = true;
-    $('status').textContent = '오류: ' + m.message;
+// ---------- 모델 불러오기
+function setStatus(html) { $('status').innerHTML = html; }
+function chip(text, cls) { const s = document.createElement('span'); s.className = 'chip ' + (cls || ''); s.textContent = text; $('chips').appendChild(s); }
+async function getLib() {
+  if (lib) return lib;
+  lib = window.__ALPION_TEST_LIB || await import(LIB_URL);     // __ALPION_TEST_LIB: 자동 시험에서 가짜 모델을 끼우는 자리
+  return lib;
+}
+function pickDefaultModel() {
+  const crashed = localStorage.getItem('alpion_loading');       // 지난번에 불러오다 탭이 죽었다면 한 단계 작은 모델을 고른다
+  const saved = localStorage.getItem('alpion_model');
+  let idx = MODELS.findIndex((m) => m[0] === (saved || (MOBILE ? MODELS[1][0] : MODELS[2][0])));
+  if (idx < 0) idx = 1;
+  if (crashed) {
+    idx = Math.max(0, MODELS.findIndex((m) => m[0] === crashed) - 1);
+    localStorage.removeItem('alpion_loading');
+    setStatus('지난번에 모델을 불러오다가 멈췄습니다. 이 기기에는 무거웠을 수 있어 한 단계 작은 모델을 골랐습니다.');
   }
-};
-worker.onerror = (e) => { $('status').textContent = '오류: ' + e.message; };
-worker.postMessage({ type: 'load', base: new URL('web/', location.href).href });
+  $('model').value = MODELS[idx][0];
+}
+async function refreshModelNote() {
+  try {
+    const L = await getLib();
+    const cached = await L.hasModelInCache($('model').value);
+    $('modelNote').textContent = cached ? '이 기기에 저장돼 있음' : '처음 한 번 내려받기 필요';
+    return cached;
+  } catch (e) { $('modelNote').textContent = ''; return false; }
+}
+async function loadModel() {
+  if (busy) return;
+  const id = $('model').value;
+  if (!navigator.gpu && !window.__ALPION_TEST_LIB) {
+    setStatus('이 브라우저는 WebGPU를 지원하지 않아 공개 모델을 돌릴 수 없습니다. iOS 26 이상의 Safari, 또는 최신 Chrome·Edge에서 열어 주세요. <a href="scratch.html" style="color:var(--accent)">직접 학습판</a>은 이 브라우저에서도 됩니다.');
+    return;
+  }
+  busy = true; $('loadBtn').disabled = true; $('send').disabled = true;
+  try {
+    setStatus('실행 도구를 불러오는 중…');
+    const L = await getLib();
+    if (engine) { try { await engine.unload(); } catch (e) {} engine = null; }
+    localStorage.setItem('alpion_loading', id);
+    engine = await L.CreateMLCEngine(id, {
+      initProgressCallback: (r) => {
+        $('bar').firstElementChild.style.width = Math.round((r.progress || 0) * 100) + '%';
+        setStatus('모델 준비 중… ' + Math.round((r.progress || 0) * 100) + '%<br><span style="font-size:12px">' + esc(String(r.text || '').slice(0, 120)) + '</span>');
+      },
+    }, { context_window_size: MOBILE ? 4096 : 8192 });
+    localStorage.removeItem('alpion_loading');
+    localStorage.setItem('alpion_model', id);
+    loadedModel = id;
+    $('bar').firstElementChild.style.width = '0';
+    $('badge').textContent = id.replace('-Instruct-q4f16_1-MLC', '') + ' · 이 기기에서 계산';
+    setStatus('준비 완료. 요청을 입력하고 생성을 누르세요.');
+    $('send').disabled = false;
+    refreshModelNote();
+  } catch (e) {
+    localStorage.removeItem('alpion_loading');
+    engine = null;
+    setStatus('모델을 불러오지 못했습니다: ' + esc(String(e && e.message || e).slice(0, 300)) + '<br>더 작은 모델을 골라 다시 시도해 보세요.');
+  }
+  busy = false; $('loadBtn').disabled = false;
+}
+$('loadBtn').addEventListener('click', loadModel);
+$('model').addEventListener('change', refreshModelNote);
 
-function generate(prompt) {
-  if (busy || !ready || !prompt.trim()) return;
-  busy = true; text = ''; showCode('', false);
-  if (matchMedia('(max-width: 860px)').matches) showSection('right');   // 휴대폰에서는 코드 화면으로 넘어가 생성 과정을 보여 준다
-  $('send').disabled = true; $('stopBtn').disabled = false; $('status').textContent = '요청문 읽는 중…';
-  worker.postMessage({ type: 'generate', prompt, temperature: +$('temp').value, top_p: +$('topp').value, max_tokens: +$('maxTok').value, seed: +$('seed').value });
+// ---------- 생성: 한 모델이 여러 번 쓰고, 실행 검증을 통과한 것을 고른다
+async function ask(messages, temperature, seed) {
+  const stream = await engine.chat.completions.create({
+    messages, temperature, top_p: +$('topp').value, max_tokens: +$('maxTok').value, seed, stream: true, stream_options: { include_usage: true },
+  });
+  let out = '', finish = null, usage = null;
+  for await (const ch of stream) {
+    const c = ch.choices && ch.choices[0];
+    if (c && c.delta && c.delta.content) out += c.delta.content;
+    if (c && c.finish_reason) finish = c.finish_reason;
+    if (ch.usage) usage = ch.usage;
+    if (performance.now() - lastPaint > 150) { showCode(extractCode(out), false); lastPaint = performance.now(); }
+    if (stopFlag) { try { engine.interruptGenerate(); } catch (e) {} }
+  }
+  return { text: out, truncated: finish === 'length', usage };
+}
+async function generate(userPrompt) {
+  if (busy || !engine || !userPrompt.trim()) { if (!engine) setStatus('먼저 모델을 불러와 주세요.'); return; }
+  busy = true; stopFlag = false; $('chips').innerHTML = '';
+  $('send').disabled = true; $('loadBtn').disabled = true; $('stopBtn').disabled = false;
+  if (matchMedia('(max-width: 860px)').matches) showSection('right');
+  const N = Math.max(1, +$('attempts').value || 1), T = +$('temp').value, seed0 = +$('seed').value;
+  const base = [{ role: 'system', content: SYSTEM }, { role: 'user', content: userPrompt }];
+  let best = null, last = null, tokens = 0;
+  const t0 = performance.now();
+  try {
+    for (let k = 1; k <= N && !stopFlag; k++) {
+      // 직전 결과에 실행 오류가 있으면 오류 내용을 돌려 고치게 하고, 그렇지 않으면(첫 시도·고치기 실패 뒤) 새로 쓰게 한다
+      const repair = last && !last.v.ok && !last.v.noRepair && !last.wasRepair && last.code;
+      const messages = repair ? base.concat([
+        { role: 'assistant', content: '```\n' + last.code + '\n```' },
+        { role: 'user', content: '이 코드를 실행했더니 문제가 있었어: ' + last.v.message + '\n문제를 고친 전체 코드를 다시 줘. / Running this code failed with the problem above. Reply with the full corrected code.' },
+      ]) : base;
+      const temp = repair ? Math.min(T, 0.2) : (k === 1 ? T : Math.max(T, 0.7));
+      chip(k + '차 ' + (repair ? '수정' : '생성'));
+      setStatus(k + '번째 시도: ' + (repair ? '오류를 고치는 중…' : '코드를 쓰는 중…'));
+      const r = await ask(messages, temp, seed0 + k);
+      tokens += r.usage ? r.usage.completion_tokens : 0;
+      const code = extractCode(r.text);
+      showCode(code, false);
+      if (stopFlag) { last = { code, v: { ok: false, message: '중지됨' } }; if (!best) best = last; break; }
+      setStatus(k + '번째 시도: 실제로 실행해 확인하는 중…');
+      const v = await verify(code, r.truncated);
+      chip(v.ok ? '실행 확인 통과' : '실패: ' + v.message.slice(0, 60), v.ok ? 'ok' : 'bad');
+      last = { code, v, wasRepair: !!repair };
+      if (!best || v.ok || (!best.v.ok && code.length > best.code.length && !v.noRepair)) best = last;
+      if (v.ok) break;
+    }
+  } catch (e) {
+    chip('오류: ' + String(e && e.message || e).slice(0, 80), 'bad');
+  }
+  const secs = (performance.now() - t0) / 1000;
+  if (best) showCode(best.code, true);
+  setStatus(!best ? '생성하지 못했습니다.' : (best.v.ok
+    ? '✅ 오류 없이 실행되는 것을 확인했습니다.'
+    : (stopFlag ? '중지했습니다.' : '⚠️ 오류 없는 결과를 얻지 못해 가장 나은 것을 보여 드립니다: ' + esc(best.v.message))) +
+    ' · ' + secs.toFixed(0) + '초' + (tokens ? ' · ' + tokens + '토큰 · ' + (tokens / secs).toFixed(1) + '토큰/초' : '') +
+    '<br><span style="font-size:12px">확인하는 것은 "오류 없이 실행되는지"까지입니다. 요청한 기능이 다 들어갔는지는 미리보기에서 직접 확인하세요.</span>');
+  busy = false; $('send').disabled = false; $('loadBtn').disabled = false; $('stopBtn').disabled = true;
 }
 $('send').addEventListener('click', () => generate($('prompt').value));
 $('prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('send').click(); });
 $('editBtn').addEventListener('click', () => {
   const inst = $('prompt').value.trim();
-  if (!inst || !currentCode) { $('status').textContent = '수정할 내용을 입력하고, 오른쪽에 코드가 있어야 합니다.'; return; }
-  generate((/[가-힣]/.test(inst) ? '다음 코드를 수정해줘: ' : 'Modify this code: ') + inst + '\n\n' + currentCode);
+  if (!inst || !currentCode) { setStatus('수정할 내용을 입력하고, 오른쪽에 코드가 있어야 합니다.'); return; }
+  generate('다음 코드를 수정해줘. 요청: ' + inst + '\n수정한 전체 코드를 줘.\n\n```\n' + currentCode + '\n```');
 });
-$('stopBtn').addEventListener('click', () => worker.postMessage({ type: 'stop' }));
+$('stopBtn').addEventListener('click', () => { stopFlag = true; });
 $('copyBtn').addEventListener('click', () => navigator.clipboard.writeText(currentCode));
 $('dlBtn').addEventListener('click', () => {
   const k = kindOf(currentCode), a = document.createElement('a');
@@ -264,6 +410,10 @@ $('dlBtn').addEventListener('click', () => {
   a.download = k === 'html' ? 'index.html' : k === 'css' ? 'style.css' : 'script.js'; a.click();
 });
 $('runBtn').addEventListener('click', () => { $('preview').srcdoc = previewDoc(currentCode); });
+
+// ---------- 시작: 이미 내려받은 모델이면 바로 불러온다
+pickDefaultModel();
+refreshModelNote().then((cached) => { if (cached && navigator.gpu) loadModel(); });
 </script>
 </body>
 </html>
