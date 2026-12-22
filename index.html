@@ -25,8 +25,6 @@ button { background: var(--panel); color: var(--fg); border: 1px solid var(--lin
 button:hover { border-color: var(--accent); }
 button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 button:disabled { opacity: .5; cursor: default; }
-#notice { background: var(--warn); color: var(--warnfg); padding: 9px 14px; font-size: 14px; line-height: 1.5; }
-#notice a { color: inherit; font-weight: 700; }
 main { flex: 1; display: grid; grid-template-columns: minmax(320px, 0.9fr) minmax(360px, 1.3fr); min-height: 0; }
 section { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-right: 1px solid var(--line); }
 #left { overflow: auto; padding: 14px; gap: 12px; }
@@ -71,11 +69,9 @@ nav#mobile { display: none; }
 <header>
   <h1>Alpion</h1>
   <div id="badge">모델을 아직 불러오지 않았습니다</div>
-  <a href="scratch.html">직접 학습판</a>
   <a href="https://github.com/alpaka0215/alpion">저장소</a>
   <button id="themeBtn" title="밝게/어둡게">◐</button>
 </header>
-<div id="notice">코드를 쓰는 모델은 공개된 <b>Qwen2.5-Coder</b>이고, 계산은 <b>이 기기 안에서만</b> 합니다(요청 내용을 서버로 보내지 않음). Alpion은 여러 번 쓰게 한 뒤 실제로 실행해 오류 없는 결과를 고릅니다. 처음 한 번은 모델을 내려받아야 합니다.</div>
 <main>
   <section id="left" class="show" data-name="left">
     <div class="box">
@@ -302,7 +298,7 @@ async function loadModel() {
   if (busy) return;
   const id = $('model').value;
   if (!navigator.gpu && !window.__ALPION_TEST_LIB) {
-    setStatus('이 브라우저는 WebGPU를 지원하지 않아 공개 모델을 돌릴 수 없습니다. iOS 26 이상의 Safari, 또는 최신 Chrome·Edge에서 열어 주세요. <a href="scratch.html" style="color:var(--accent)">직접 학습판</a>은 이 브라우저에서도 됩니다.');
+    setStatus('이 브라우저는 WebGPU를 지원하지 않아 공개 모델을 돌릴 수 없습니다. iOS 26 이상의 Safari, 또는 최신 Chrome·Edge에서 열어 주세요.');
     return;
   }
   busy = true; $('loadBtn').disabled = true; $('send').disabled = true;
